@@ -181,7 +181,8 @@ def main():
         print("ERROR: the NTFY_TOPIC secret is not set in GitHub.")
         sys.exit(1)
 
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+    # Pressing "Run workflow" by hand = test alert. An outside timer sends mode "check" = normal run.
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and os.environ.get("RUN_MODE") != "check":
         manual_test()
         return
 
@@ -234,6 +235,9 @@ def main():
 
     if len(flips):
         save_last_alerted(flips.index[-1])
+    else:
+        trend = "UP" if df["dir"].iloc[-1] == 1 else "DOWN"
+        print(f"No new flip. Trend {trend}, ADX {df['adx'].iloc[-1]:.1f}, last candle {df.index[-1].strftime('%H:%M')}")
 
 
 if __name__ == "__main__":
