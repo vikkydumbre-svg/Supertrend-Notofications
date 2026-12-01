@@ -2,9 +2,14 @@ name: Supertrend alert
 
 on:
   schedule:
-    # every 5 minutes (at minute 2, 7, 12 ...), Mon-Fri, 03:00-10:59 UTC = 08:30-16:29 IST
+    # backup timer only (GitHub's own timer is unreliable). Mon-Fri, 08:30-16:29 IST
     - cron: "2-59/5 3-10 * * 1-5"
-  workflow_dispatch:   # lets you press "Run workflow" to send a test alert
+  workflow_dispatch:   # used by the outside timer (mode=check) and by you (test)
+    inputs:
+      mode:
+        description: "test = send a test alert, check = normal market check"
+        default: "test"
+        required: false
 
 permissions:
   contents: write
@@ -27,9 +32,14 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Let Yahoo finish the latest candle
+        if: github.event.inputs.mode == 'check'
+        run: sleep 45
+
       - name: Check for Supertrend flip
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_MODE: ${{ github.event.inputs.mode }}
         run: python supertrend_once.py
 
       - name: Remember last alert
