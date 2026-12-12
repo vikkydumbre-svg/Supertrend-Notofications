@@ -40,7 +40,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_MODE: ${{ github.event.inputs.mode }}
-        run: python supertrend_once.py
+        run: python orb_alert.py
 
       - name: Remember last alert
         run: |
